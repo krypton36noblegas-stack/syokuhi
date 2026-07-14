@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>まいにち食費きろく</title>
+<meta name="theme-color" content="#FFD6E0">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.png">
+<link rel="apple-touch-icon" href="./icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="食費きろく">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#FFB7C5;
+    --pink-soft:#FFE3EA;
+    --mint:#B7E7CF;
+    --mint-soft:#E3F7EE;
+    --lavender:#DCCFF2;
+    --lavender-soft:#F1EAFB;
+    --butter:#FFE9AE;
+    --butter-soft:#FFF6DC;
+    --cream:#FFF9F5;
+    --ink:#7A6A66;
+    --ink-soft:#B0A19A;
+    --coral:#FF8FAB;
+    --danger:#F49A9A;
+    --danger-soft:#FDEAEA;
+    --card:#FFFFFF;
+    --radius:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","M PLUS Rounded 1c",sans-serif;
+    color:var(--ink);
+    background-color:var(--cream);
+    background-image:
+      radial-gradient(circle at 12px 12px, rgba(255,183,197,.18) 5px, transparent 6px),
+      radial-gradient(circle at 46px 40px, rgba(183,231,207,.18) 4px, transparent 5px),
+      radial-gradient(circle at 30px 66px, rgba(220,207,242,.18) 4px, transparent 5px);
+    background-size:72px 84px;
+    padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  }
+  .app{max-width:480px;margin:0 auto;padding:16px 16px 8px}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .logo{font-weight:900;font-size:18px;letter-spacing:.06em;display:flex;align-items:center;gap:6px}
+  .date-pill{
+    background:var(--card);border:2px solid var(--pink-soft);border-radius:999px;
+    padding:6px 14px;font-size:13px;font-weight:700;color:var(--ink);
+    box-shadow:0 2px 0 rgba(255,183,197,.35);
+  }
+
+  /* ---------- cards ---------- */
+  .card{
+    background:var(--card);border-radius:var(--radius);padding:18px;
+    border:2px solid var(--pink-soft);
+    box-shadow:0 4px 0 rgba(255,183,197,.28);
+    margin-bottom:14px;
+  }
+  .card.mint{border-color:var(--mint-soft);box-shadow:0 4px 0 rgba(183,231,207,.35)}
+  .card.lavender{border-color:var(--lavender-soft);box-shadow:0 4px 0 rgba(220,207,242,.4)}
+  .card-title{font-size:13px;font-weight:900;letter-spacing:.08em;color:var(--ink-soft);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+
+  /* ---------- budget hero ---------- */
+  .hero{display:flex;gap:14px;align-items:center}
+  .mascot{flex:0 0 96px}
+  .mascot svg{width:96px;height:96px;display:block}
+  .hero-right{flex:1;min-width:0}
+  .bubble{
+    position:relative;background:var(--butter-soft);border-radius:14px;
+    font-size:12px;font-weight:700;padding:7px 10px;margin-bottom:8px;color:var(--ink);
+  }
+  .bubble::before{
+    content:"";position:absolute;left:-7px;top:50%;transform:translateY(-50%);
+    border:7px solid transparent;border-right-color:var(--butter-soft);border-left:0;
+  }
+  .amount{font-size:40px;font-weight:900;line-height:1.1;letter-spacing:.01em}
+  .amount.minus{color:var(--danger)}
+  .amount small{font-size:16px;font-weight:700;color:var(--ink-soft);margin-left:4px}
+  .budget-sub{font-size:12px;font-weight:700;color:var(--ink-soft);margin-top:4px}
+  .carry-badge{
+    display:inline-block;margin-top:8px;font-size:12px;font-weight:900;
+    border-radius:999px;padding:4px 12px;background:var(--mint-soft);color:#4f9a78;
+  }
+  .carry-badge.penalty{background:var(--danger-soft);color:#d76a6a}
+  .meter{margin-top:12px;height:14px;border-radius:999px;background:var(--pink-soft);overflow:hidden}
+  .meter-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--coral));transition:width .5s cubic-bezier(.34,1.56,.64,1);min-width:0}
+  .meter-fill.over{background:linear-gradient(90deg,var(--danger),#e87d7d)}
+  .meter-label{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--ink-soft);margin-top:5px}
+
+  /* ---------- forms ---------- */
+  .field-row{display:flex;gap:8px}
+  input[type=text],input[type=number]{
+    width:100%;border:2px solid var(--pink-soft);border-radius:14px;
+    padding:12px 14px;font-size:16px;font-family:inherit;font-weight:700;color:var(--ink);
+    background:#fff;outline:none;
+  }
+  input:focus{border-color:var(--pink)}
+  input::placeholder{color:#D8CBC5;font-weight:700}
+  .btn{
+    border:none;border-radius:16px;font-family:inherit;font-weight:900;font-size:15px;
+    padding:13px 18px;cursor:pointer;color:#fff;background:var(--coral);
+    box-shadow:0 3px 0 #e5738f;transition:transform .08s;width:100%;
+  }
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #e5738f}
+  .btn.mint{background:#7ccfa8;box-shadow:0 3px 0 #66b992}
+  .btn.mint:active{box-shadow:0 1px 0 #66b992}
+  .btn.lav{background:#b49ae0;box-shadow:0 3px 0 #9d84c9}
+  .btn.lav:active{box-shadow:0 1px 0 #9d84c9}
+  .btn:disabled{background:#E4DAD5;box-shadow:0 3px 0 #d3c8c2;cursor:default}
+  .mt8{margin-top:8px}
+
+  /* ---------- expense list ---------- */
+  .exp{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:2px dashed var(--pink-soft)}
+  .exp:last-child{border-bottom:none}
+  .exp-icon{flex:0 0 34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;background:var(--butter-soft)}
+  .exp-icon.star{background:var(--lavender-soft)}
+  .exp-body{flex:1;min-width:0}
+  .exp-memo{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .exp-time{font-size:11px;color:var(--ink-soft);font-weight:700}
+  .exp-amount{font-weight:900;font-size:15px;white-space:nowrap}
+  .exp-del{
+    border:none;background:var(--pink-soft);color:#e5738f;width:28px;height:28px;
+    border-radius:10px;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit;
+  }
+  .empty{font-size:13px;font-weight:700;color:var(--ink-soft);text-align:center;padding:14px 0}
+
+  /* ---------- history ---------- */
+  .day{border:2px solid var(--mint-soft);border-radius:18px;padding:12px 14px;margin-bottom:10px;background:#fff}
+  .day summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .day summary::-webkit-details-marker{display:none}
+  .day-date{font-weight:900;font-size:14px}
+  .day-nums{display:flex;gap:10px;font-size:12px;font-weight:700;color:var(--ink-soft);flex-wrap:wrap}
+  .day-nums b{color:var(--ink)}
+  .day-nums b.minus{color:#d76a6a}
+  .day-carry{font-size:12px;font-weight:900;margin-top:6px}
+  .day-carry.plus{color:#4f9a78}
+  .day-carry.penalty{color:#d76a6a}
+  .day-detail{margin-top:8px;border-top:2px dashed var(--mint-soft);padding-top:4px}
+
+  /* ---------- points ---------- */
+  .pt-hero{text-align:center;padding:6px 0 2px}
+  .pt-num{font-size:44px;font-weight:900;color:#9d84c9}
+  .pt-num small{font-size:16px;color:var(--ink-soft)}
+  .rate-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .rate{
+    border:2px solid var(--lavender-soft);border-radius:16px;padding:10px 6px;text-align:center;
+    background:#fff;cursor:pointer;font-family:inherit;transition:transform .08s;
+  }
+  .rate:active{transform:scale(.96)}
+  .rate:disabled{opacity:.45;cursor:default}
+  .rate .yen{font-weight:900;font-size:15px;color:var(--ink)}
+  .rate .arrow{font-size:11px;color:var(--ink-soft);font-weight:700;margin:2px 0}
+  .rate .pt{font-weight:900;font-size:14px;color:#9d84c9}
+  .note{font-size:11px;font-weight:700;color:var(--ink-soft);margin-top:8px;line-height:1.6}
+
+  .reward{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:2px dashed var(--lavender-soft)}
+  .reward:last-child{border-bottom:none}
+  .reward-name{flex:1;font-weight:700;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .reward-cost{font-weight:900;font-size:13px;color:#9d84c9;white-space:nowrap}
+  .reward-use{
+    border:none;border-radius:12px;padding:8px 12px;font-family:inherit;font-weight:900;font-size:12px;
+    background:#b49ae0;color:#fff;cursor:pointer;box-shadow:0 2px 0 #9d84c9;white-space:nowrap;
+  }
+  .reward-use:disabled{background:#E4DAD5;box-shadow:0 2px 0 #d3c8c2}
+  .reward-del{border:none;background:var(--lavender-soft);color:#9d84c9;width:26px;height:26px;border-radius:10px;font-weight:900;cursor:pointer;font-family:inherit}
+  .log-item{font-size:12px;font-weight:700;color:var(--ink-soft);padding:5px 2px;border-bottom:1px dashed var(--lavender-soft)}
+  .log-item:last-child{border-bottom:none}
+
+  /* ---------- tabs ---------- */
+  nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:10;
+    background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+    border-top:2px solid var(--pink-soft);
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  }
+  .tabs{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tab{
+    border:none;background:transparent;font-family:inherit;font-weight:900;font-size:12px;
+    color:var(--ink-soft);padding:8px 4px;border-radius:16px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+  }
+  .tab .ico{font-size:20px}
+  .tab.active{background:var(--pink-soft);color:var(--ink)}
+  .view{display:none}
+  .view.active{display:block;animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    .view.active{animation:none}
+    .meter-fill{transition:none}
+  }
+
+  /* ---------- toast ---------- */
+  #toast{
+    position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;font-size:13px;font-weight:700;
+    padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:opacity .25s,transform .25s;z-index:20;max-width:88vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">🍙 まいにち食費きろく</div>
+    <div class="date-pill" id="datePill"></div>
+  </header>
+
+  <!-- ============ きょう ============ -->
+  <section class="view active" id="view-today">
+    <div class="card">
+      <div class="hero">
+        <div class="mascot">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <path d="M60 12 C68 12 72 18 78 28 L100 66 C106 77 100 92 86 92 L34 92 C20 92 14 77 20 66 L42 28 C48 18 52 12 60 12 Z"
+              fill="#fff" stroke="#F3E3DC" stroke-width="3"/>
+            <rect x="44" y="70" width="32" height="26" rx="7" fill="#5E7862"/>
+            <ellipse id="cheekL" cx="38" cy="62" rx="6" ry="4.5" fill="#FFB7C5"/>
+            <ellipse id="cheekR" cx="82" cy="62" rx="6" ry="4.5" fill="#FFB7C5"/>
+            <g id="faceHappy">
+              <path d="M40 52 q5 -6 10 0" stroke="#7A6A66" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+              <path d="M70 52 q5 -6 10 0" stroke="#7A6A66" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+              <path d="M53 60 q7 7 14 0" stroke="#7A6A66" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+              <path d="M97 30 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z" fill="#FFD97A"/>
+            </g>
+            <g id="faceNormal" style="display:none">
+              <circle cx="45" cy="52" r="3.4" fill="#7A6A66"/>
+              <circle cx="75" cy="52" r="3.4" fill="#7A6A66"/>
+              <path d="M54 61 q6 4 12 0" stroke="#7A6A66" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+            </g>
+            <g id="faceWorry" style="display:none">
+              <circle cx="45" cy="52" r="3.4" fill="#7A6A66"/>
+              <circle cx="75" cy="52" r="3.4" fill="#7A6A66"/>
+              <path d="M54 64 q6 -5 12 0" stroke="#7A6A66" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+              <path d="M86 40 q3 6 0 10" stroke="#9CC8E8" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </g>
+            <g id="faceCry" style="display:none">
+              <path d="M40 50 l10 4 M50 50 l-10 4" stroke="#7A6A66" stroke-width="3" stroke-linecap="round"/>
+              <path d="M70 50 l10 4 M80 50 l-10 4" stroke="#7A6A66" stroke-width="3" stroke-linecap="round"/>
+              <ellipse cx="60" cy="64" rx="5" ry="6" fill="#7A6A66"/>
+              <path d="M36 58 q-2 8 2 12 M84 58 q2 8 -2 12" stroke="#9CC8E8" stroke-width="4" fill="none" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+        <div class="hero-right">
+          <div class="bubble" id="mascotMsg">きょうも いっしょに がんばろ〜！</div>
+          <div class="amount" id="remainAmount">¥1,500<small>のこり</small></div>
+          <div class="budget-sub" id="budgetSub">きょうの予算 ¥1,500</div>
+          <span class="carry-badge" id="carryBadge" style="display:none"></span>
+        </div>
+      </div>
+      <div class="meter"><div class="meter-fill" id="meterFill" style="width:0%"></div></div>
+      <div class="meter-label"><span id="spentLabel">つかった ¥0</span><span id="budgetLabel">予算 ¥1,500</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">✏️ おかいものを きろく</div>
+      <div class="field-row">
+        <input type="number" id="inAmount" inputmode="numeric" min="1" placeholder="金額（円）">
+      </div>
+      <div class="field-row mt8">
+        <input type="text" id="inMemo" placeholder="なにに つかった？（例：おにぎり）" maxlength="30">
+      </div>
+      <button class="btn mt8" id="btnAdd">つかった！を登録する</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧾 きょうの おかいもの</div>
+      <div id="todayList"></div>
+    </div>
+  </section>
+
+  <!-- ============ きろく ============ -->
+  <section class="view" id="view-history">
+    <div class="card mint">
+      <div class="card-title">📖 これまでの きろく</div>
+      <div id="historyList"></div>
+    </div>
+    <div class="card mint">
+      <div class="card-title">💡 ルールの おさらい</div>
+      <div class="note">
+        ・毎日 ¥1,500 が予算だよ<br>
+        ・のこったら、<b>半分</b>が あしたに繰り越し 🎁<br>
+        ・つかいすぎたら、<b>2倍</b>が あしたから引かれちゃう 💦<br>
+        ・のこったお金は ポイントに交換できるよ ⭐
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ポイント ============ -->
+  <section class="view" id="view-points">
+    <div class="card lavender">
+      <div class="pt-hero">
+        <div class="card-title" style="justify-content:center">⭐ もっている ポイント</div>
+        <div class="pt-num"><span id="ptNum">0</span><small> pt</small></div>
+      </div>
+    </div>
+
+    <div class="card lavender">
+      <div class="card-title">🔁 のこりのお金を ポイントに交換</div>
+      <div class="rate-grid">
+        <button class="rate" data-yen="100" data-pt="1">
+          <div class="yen">¥100</div><div class="arrow">▼</div><div class="pt">1 pt</div>
+        </button>
+        <button class="rate" data-yen="500" data-pt="6">
+          <div class="yen">¥500</div><div class="arrow">▼</div><div class="pt">6 pt</div>
+        </button>
+        <button class="rate" data-yen="1000" data-pt="15">
+          <div class="yen">¥1,000</div><div class="arrow">▼</div><div class="pt">15 pt</div>
+        </button>
+      </div>
+      <div class="note">きょうの のこり残高から引かれるよ。まとめて交換するほど おトク！</div>
+    </div>
+
+    <div class="card lavender">
+      <div class="card-title">🎀 ごほうびリスト</div>
+      <div id="rewardList"></div>
+      <div class="field-row mt8">
+        <input type="text" id="rwName" placeholder="ごほうびの名前" maxlength="24">
+        <input type="number" id="rwCost" inputmode="numeric" min="1" placeholder="pt" style="max-width:90px">
+      </div>
+      <button class="btn lav mt8" id="btnAddReward">ごほうびを追加する</button>
+    </div>
+
+    <div class="card lavender">
+      <div class="card-title">🌸 つかった ごほうび</div>
+      <div id="redeemLog"></div>
+    </div>
+  </section>
+</div>
+
+<nav>
+  <div class="tabs">
+    <button class="tab active" data-view="today"><span class="ico">🍙</span>きょう</button>
+    <button class="tab" data-view="history"><span class="ico">📖</span>きろく</button>
+    <button class="tab" data-view="points"><span class="ico">⭐</span>ポイント</button>
+  </div>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var BASE = 1500;               // 1日の基本予算
+  var KEY  = "kakeibo_state_v1";
+
+  /* ---------- storage (localStorage が使えない環境でも落ちない) ---------- */
+  var memory = null;
+  function loadRaw(){
+    try { return localStorage.getItem(KEY); } catch(e){ return memory; }
+  }
+  function saveRaw(s){
+    try { localStorage.setItem(KEY, s); } catch(e){ memory = s; }
+  }
+
+  /* ---------- date utils ---------- */
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function nextDate(str){
+    var p = str.split("-");
+    var d = new Date(+p[0], +p[1]-1, +p[2]);
+    d.setDate(d.getDate()+1);
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function prettyDate(str){
+    var p = str.split("-");
+    var d = new Date(+p[0], +p[1]-1, +p[2]);
+    var w = ["日","月","火","水","木","金","土"][d.getDay()];
+    return (+p[1]) + "月" + (+p[2]) + "日（" + w + "）";
+  }
+  function yen(n){ return "¥" + Math.abs(n).toLocaleString("ja-JP"); }
+  function signedYen(n){ return (n < 0 ? "-" : "") + yen(n); }
+
+  /* ---------- state ---------- */
+  var state;
+  function freshState(){
+    return {
+      currentDate: todayStr(),
+      todayBudget: BASE,
+      carry: 0,
+      expenses: [],          // {id, amount, memo, time, type:'spend'|'exchange'}
+      points: 0,
+      rewards: [],           // {id, name, cost}
+      redeemed: [],          // {name, cost, date}
+      history: []            // {date, budget, spent, remaining, carry} 新しい順
+    };
+  }
+  function load(){
+    var raw = loadRaw();
+    if(!raw){ state = freshState(); save(); return; }
+    try { state = JSON.parse(raw); } catch(e){ state = freshState(); }
+    if(!state || !state.currentDate){ state = freshState(); }
+  }
+  function save(){ saveRaw(JSON.stringify(state)); }
+
+  function spentToday(){
+    return state.expenses.reduce(function(s,e){ return s + e.amount; }, 0);
+  }
+  function remaining(){ return state.todayBudget - spentToday(); }
+
+  /* ---------- 日またぎ処理（繰り越し・ペナルティ） ---------- */
+  function rollover(){
+    var today = todayStr();
+    var changed = false;
+    var guard = 0;
+    while(state.currentDate < today && guard++ < 3700){
+      var spent = spentToday();
+      var rem = state.todayBudget - spent;
+      var carry = rem > 0 ? Math.floor(rem / 2) : rem * 2; // 半分繰り越し / 2倍ペナルティ
+      state.history.unshift({
+        date: state.currentDate,
+        budget: state.todayBudget,
+        spent: spent,
+        remaining: rem,
+        carry: carry,
+        expenses: state.expenses
+      });
+      if(state.history.length > 180) state.history.length = 180;
+      state.currentDate = nextDate(state.currentDate);
+      state.todayBudget = BASE + carry;
+      state.carry = carry;
+      state.expenses = [];
+      changed = true;
+    }
+    if(changed) save();
+    return changed;
+  }
+
+  /* ---------- toast ---------- */
+  var toastTimer;
+  function toast(msg){
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+  }
+
+  /* ---------- render: today ---------- */
+  function setFace(name){
+    ["faceHappy","faceNormal","faceWorry","faceCry"].forEach(function(id){
+      document.getElementById(id).style.display = (id === name) ? "" : "none";
+    });
+  }
+  function renderToday(){
+    document.getElementById("datePill").textContent = prettyDate(state.currentDate);
+
+    var rem = remaining();
+    var spent = spentToday();
+    var budget = state.todayBudget;
+
+    var amtEl = document.getElementById("remainAmount");
+    amtEl.innerHTML = signedYen(rem) + "<small>のこり</small>";
+    amtEl.classList.toggle("minus", rem < 0);
+
+    document.getElementById("budgetSub").textContent = "きょうの予算 " + signedYen(budget);
+    document.getElementById("spentLabel").textContent = "つかった " + yen(spent);
+    document.getElementById("budgetLabel").textContent = "予算 " + signedYen(budget);
+
+    var fill = document.getElementById("meterFill");
+    var ratio = budget > 0 ? spent / budget : 1;
+    fill.style.width = Math.min(100, Math.max(0, ratio * 100)) + "%";
+    fill.classList.toggle("over", rem < 0);
+
+    var badge = document.getElementById("carryBadge");
+    if(state.carry > 0){
+      badge.style.display = "";
+      badge.className = "carry-badge";
+      badge.textContent = "🎁 きのうから +" + yen(state.carry) + " 繰り越し！";
+    } else if(state.carry < 0){
+      badge.style.display = "";
+      badge.className = "carry-badge penalty";
+      badge.textContent = "💦 きのうのペナルティ " + signedYen(state.carry);
+    } else {
+      badge.style.display = "none";
+    }
+
+    var msg = document.getElementById("mascotMsg");
+    if(rem < 0){
+      setFace("faceCry");
+      msg.textContent = "うぅ…あしたは " + yen(rem * 2) + " 引かれちゃう…";
+    } else if(budget > 0 && rem / budget <= 0.2){
+      setFace("faceWorry");
+      msg.textContent = "のこりわずか！しんちょうに…！";
+    } else if(budget > 0 && rem / budget <= 0.6){
+      setFace("faceNormal");
+      msg.textContent = "いいペース！このちょうしで♪";
+    } else {
+      setFace("faceHappy");
+      msg.textContent = "きょうも いっしょに がんばろ〜！";
+    }
+
+    var list = document.getElementById("todayList");
+    list.innerHTML = "";
+    if(state.expenses.length === 0){
+      list.innerHTML = '<div class="empty">まだ おかいものは ないよ 🌱</div>';
+      return;
+    }
+    state.expenses.forEach(function(e){
+      var row = document.createElement("div");
+      row.className = "exp";
+      var isEx = e.type === "exchange";
+      row.innerHTML =
+        '<div class="exp-icon' + (isEx ? ' star' : '') + '">' + (isEx ? "⭐" : "🍴") + '</div>' +
+        '<div class="exp-body"><div class="exp-memo"></div><div class="exp-time">' + e.time + '</div></div>' +
+        '<div class="exp-amount">-' + yen(e.amount) + '</div>';
+      row.querySelector(".exp-memo").textContent = e.memo;
+      var del = document.createElement("button");
+      del.className = "exp-del";
+      del.textContent = "×";
+      del.setAttribute("aria-label", "この記録を削除");
+      del.addEventListener("click", function(){ removeExpense(e.id); });
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  /* ---------- render: history ---------- */
+  function renderHistory(){
+    var box = document.getElementById("historyList");
+    box.innerHTML = "";
+    if(state.history.length === 0){
+      box.innerHTML = '<div class="empty">きろくは あしたから たまっていくよ 🌱</div>';
+      return;
+    }
+    state.history.forEach(function(h){
+      var d = document.createElement("details");
+      d.className = "day";
+      var carryTxt, carryCls;
+      if(h.carry > 0){ carryTxt = "🎁 あしたへ +" + yen(h.carry) + " 繰り越し"; carryCls = "plus"; }
+      else if(h.carry < 0){ carryTxt = "💦 あしたから " + signedYen(h.carry) + " ペナルティ"; carryCls = "penalty"; }
+      else { carryTxt = "繰り越しなし"; carryCls = ""; }
+      d.innerHTML =
+        '<summary>' +
+          '<div><div class="day-date">' + prettyDate(h.date) + '</div>' +
+          '<div class="day-nums">予算 <b>' + signedYen(h.budget) + '</b>　つかった <b>' + yen(h.spent) + '</b>　のこり <b class="' + (h.remaining < 0 ? "minus" : "") + '">' + signedYen(h.remaining) + '</b></div>' +
+          '<div class="day-carry ' + carryCls + '">' + carryTxt + '</div></div>' +
+          '<div>▾</div>' +
+        '</summary>';
+      var detail = document.createElement("div");
+      detail.className = "day-detail";
+      var exps = h.expenses || [];
+      if(exps.length === 0){
+        detail.innerHTML = '<div class="empty">おかいものなしの日 ✨</div>';
+      } else {
+        exps.forEach(function(e){
+          var row = document.createElement("div");
+          row.className = "exp";
+          row.innerHTML =
+            '<div class="exp-icon' + (e.type === "exchange" ? ' star' : '') + '">' + (e.type === "exchange" ? "⭐" : "🍴") + '</div>' +
+            '<div class="exp-body"><div class="exp-memo"></div><div class="exp-time">' + e.time + '</div></div>' +
+            '<div class="exp-amount">-' + yen(e.amount) + '</div>';
+          row.querySelector(".exp-memo").textContent = e.memo;
+          detail.appendChild(row);
+        });
+      }
+      d.appendChild(detail);
+      box.appendChild(d);
+    });
+  }
+
+  /* ---------- render: points ---------- */
+  function renderPoints(){
+    document.getElementById("ptNum").textContent = state.points.toLocaleString("ja-JP");
+
+    var rem = remaining();
+    document.querySelectorAll(".rate").forEach(function(b){
+      b.disabled = rem < +b.dataset.yen;
+    });
+
+    var rl = document.getElementById("rewardList");
+    rl.innerHTML = "";
+    if(state.rewards.length === 0){
+      rl.innerHTML = '<div class="empty">「マンガを1冊買う 30pt」みたいに<br>じぶんへのごほうびを 登録してね 🎀</div>';
+    } else {
+      state.rewards.forEach(function(r){
+        var row = document.createElement("div");
+        row.className = "reward";
+        var name = document.createElement("div");
+        name.className = "reward-name";
+        name.textContent = r.name;
+        var cost = document.createElement("div");
+        cost.className = "reward-cost";
+        cost.textContent = r.cost + " pt";
+        var use = document.createElement("button");
+        use.className = "reward-use";
+        use.textContent = "つかう";
+        use.disabled = state.points < r.cost;
+        use.addEventListener("click", function(){ redeem(r.id); });
+        var del = document.createElement("button");
+        del.className = "reward-del";
+        del.textContent = "×";
+        del.setAttribute("aria-label", "このごほうびを削除");
+        del.addEventListener("click", function(){
+          state.rewards = state.rewards.filter(function(x){ return x.id !== r.id; });
+          save(); renderPoints();
+        });
+        row.appendChild(name); row.appendChild(cost); row.appendChild(use); row.appendChild(del);
+        rl.appendChild(row);
+      });
+    }
+
+    var lg = document.getElementById("redeemLog");
+    lg.innerHTML = "";
+    if(state.redeemed.length === 0){
+      lg.innerHTML = '<div class="empty">まだないよ。ポイントをためよう ⭐</div>';
+    } else {
+      state.redeemed.slice(0, 20).forEach(function(x){
+        var row = document.createElement("div");
+        row.className = "log-item";
+        row.textContent = prettyDate(x.date) + "　" + x.name + "（" + x.cost + "pt）";
+        lg.appendChild(row);
+      });
+    }
+  }
+
+  function renderAll(){ renderToday(); renderHistory(); renderPoints(); }
+
+  /* ---------- actions ---------- */
+  function addExpense(){
+    var a = document.getElementById("inAmount");
+    var m = document.getElementById("inMemo");
+    var amount = Math.floor(+a.value);
+    if(!amount || amount <= 0){ toast("金額を入れてね！"); a.focus(); return; }
+    var memo = m.value.trim() || "おかいもの";
+    var now = new Date();
+    state.expenses.push({
+      id: Date.now() + "" + Math.random().toString(36).slice(2,6),
+      amount: amount,
+      memo: memo,
+      time: String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0"),
+      type: "spend"
+    });
+    save();
+    a.value = ""; m.value = "";
+    renderAll();
+    var rem = remaining();
+    toast(rem < 0 ? "登録したよ…のこり " + signedYen(rem) + " 💦" : "登録したよ！のこり " + yen(rem) + " ✨");
+  }
+
+  function removeExpense(id){
+    state.expenses = state.expenses.filter(function(e){ return e.id !== id; });
+    save(); renderAll();
+    toast("記録を消したよ");
+  }
+
+  function exchange(yenAmt, pts){
+    if(remaining() < yenAmt){ toast("のこりが足りないよ〜"); return; }
+    var now = new Date();
+    state.expenses.push({
+      id: Date.now() + "" + Math.random().toString(36).slice(2,6),
+      amount: yenAmt,
+      memo: "ポイント交換（+" + pts + "pt）",
+      time: String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0"),
+      type: "exchange"
+    });
+    state.points += pts;
+    save(); renderAll();
+    toast("⭐ " + pts + "pt ゲット！合計 " + state.points + "pt");
+  }
+
+  function addReward(){
+    var n = document.getElementById("rwName");
+    var c = document.getElementById("rwCost");
+    var name = n.value.trim();
+    var cost = Math.floor(+c.value);
+    if(!name){ toast("ごほうびの名前を入れてね！"); n.focus(); return; }
+    if(!cost || cost <= 0){ toast("必要ポイントを入れてね！"); c.focus(); return; }
+    state.rewards.push({ id: Date.now() + "", name: name, cost: cost });
+    save();
+    n.value = ""; c.value = "";
+    renderPoints();
+    toast("ごほうびを追加したよ 🎀");
+  }
+
+  function redeem(id){
+    var r = state.rewards.find(function(x){ return x.id === id; });
+    if(!r) return;
+    if(state.points < r.cost){ toast("ポイントが足りないよ〜"); return; }
+    if(!confirm("「" + r.name + "」に " + r.cost + "pt つかう？")) return;
+    state.points -= r.cost;
+    state.redeemed.unshift({ name: r.name, cost: r.cost, date: todayStr() });
+    if(state.redeemed.length > 50) state.redeemed.length = 50;
+    save(); renderPoints();
+    toast("🌸 「" + r.name + "」たのしんでね！");
+  }
+
+  /* ---------- tabs ---------- */
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.addEventListener("click", function(){
+      document.querySelectorAll(".tab").forEach(function(x){ x.classList.remove("active"); });
+      document.querySelectorAll(".view").forEach(function(x){ x.classList.remove("active"); });
+      t.classList.add("active");
+      document.getElementById("view-" + t.dataset.view).classList.add("active");
+    });
+  });
+
+  /* ---------- events ---------- */
+  document.getElementById("btnAdd").addEventListener("click", addExpense);
+  document.getElementById("inMemo").addEventListener("keydown", function(e){ if(e.key === "Enter") addExpense(); });
+  document.getElementById("btnAddReward").addEventListener("click", addReward);
+  document.querySelectorAll(".rate").forEach(function(b){
+    b.addEventListener("click", function(){ exchange(+b.dataset.yen, +b.dataset.pt); });
+  });
+
+  /* ---------- boot ---------- */
+  load();
+  rollover();
+  renderAll();
+
+  // アプリを開きっぱなしでも日付が変わったら自動で更新
+  setInterval(function(){ if(rollover()) renderAll(); }, 30000);
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden && rollover()) renderAll();
+  });
+
+  // オフラインでも動くように
+  if("serviceWorker" in navigator && location.protocol === "https:"){
+    navigator.serviceWorker.register("./sw.js").catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>
